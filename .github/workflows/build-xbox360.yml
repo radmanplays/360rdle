@@ -41,7 +41,7 @@ jobs:
           export XSDK_SDK=/usr/local/xsdk
           make xbox360
           test -s build/360rdle.xex
-          file build/360rdle.xex || true
+          wc -c < build/360rdle.xex
 
       - name: Upload XEX artifact
         uses: actions/upload-artifact@v4
