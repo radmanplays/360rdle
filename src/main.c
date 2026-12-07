@@ -83,7 +83,6 @@ static unsigned nav_repeat_frames;
 static unsigned rumble_frames;
 static unsigned message_frames;
 static char status_message[48];
-static uint32_t frame_number;
 
 static const char *const key_labels[3][10] = {
     { "Q", "W", "E", "R", "T", "Y", "U", "I", "O", "P" },
@@ -772,10 +771,6 @@ static void draw_help(void)
 static void draw_frame(uint32_t address)
 {
     xsdk_gpu_set_target(screen_width, screen_height);
-    if (frame_number == 0) {
-        xsdk_gpu_resolve(address, screen_width, screen_height, 0xFF18181Au);
-        xsdk_gpu_set_target(screen_width, screen_height);
-    }
 
     switch (screen) {
     case SCREEN_GAME:
@@ -836,6 +831,20 @@ int main(void)
 
     load_game();
 
+    /* XSDK resolve both presents the current eDRAM and clears it for the next frame. */
+    uint32_t initial_address = 0;
+    status = xsdk_present_begin(&initial_address, BEGIN_TIMEOUT_MS);
+    if (!NT_SUCCESS(status)) {
+        xsdk_log_write("360rdle: initial xsdk_present_begin failed: 0x%08X",
+                       (unsigned)status);
+        xsdk_present_close();
+        xsdk_text_close();
+        (void)xsdk_gpu_close();
+        return 1;
+    }
+    xsdk_gpu_resolve(initial_address, screen_width, screen_height, 0xFF18181Au);
+    xsdk_present_end();
+
     while (running) {
         update_day();
         update_rumble();
@@ -858,7 +867,6 @@ int main(void)
         }
         draw_frame(address);
         xsdk_present_end();
-        ++frame_number;
     }
 
     save_game();

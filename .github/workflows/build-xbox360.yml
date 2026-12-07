@@ -56,7 +56,10 @@ jobs:
         shell: bash
         run: |
           echo "HOME=$HOME"
-          ls -ld /usr/local/xsdk /usr/local/xsdk-gcc /opt/xsdk /opt/xsdk-gcc 2>/dev/null || true
+          command -v ninja || true
+          ls -la /usr/local/xsdk /usr/local/xsdk-gcc /usr/local/xsdk-gcc/bin 2>/dev/null || true
+          ls -la /usr/local/xsdk/build /usr/local/xsdk/include /usr/local/xsdk/src 2>/dev/null || true
+          find /usr/local/xsdk -maxdepth 3 -type f 2>/dev/null | head -100
           find /usr/local /opt -maxdepth 6 -type f \( -name xsdk.cmake -o -name powerpc-xsdk-elf-gcc \) -print 2>/dev/null | head -40
 
       - name: Configure XSDK cross-build
