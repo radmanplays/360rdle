@@ -1,5 +1,9 @@
-# Build
-/dist/*
+# Build outputs
+/build/
+/dist/
+*.xex
+*.elf
+*.log
 
-# Visual Studio Code
-/.vscode/*
+# Editors
+/.vscode/

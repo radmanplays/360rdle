@@ -1,30 +1,27 @@
-# --------------------------------------------------------------------------------
-# Wiirdle Makefile
-#
-# Copyright (C) 2022  HTV04
-#
-# This program is free software: you can redistribute it and/or modify
-# it under the terms of the GNU General Public License as published by
-# the Free Software Foundation, either version 3 of the License, or
-# (at your option) any later version.
-#
-# This program is distributed in the hope that it will be useful,
-# but WITHOUT ANY WARRANTY; without even the implied warranty of
-# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-# GNU General Public License for more details.
-#
-# You should have received a copy of the GNU General Public License
-# along with this program.  If not, see <https://www.gnu.org/licenses/>.
-# --------------------------------------------------------------------------------
+# Native Xbox 360 build using xenosworks/xsdk.
+XSDK_SDK ?= $(HOME)/xsdk
+XSDK_TOOLCHAIN ?= $(HOME)/xsdk-gcc
+BUILD_DIR ?= build
+BUILD_TYPE ?= Release
+HOST_CC ?= cc
 
-build:
-	@rm -rf dist
-	@mkdir -p dist/sd/apps/wiirdle/data
+.PHONY: all configure build clean test
+all: build
 
-	@cp -r res/* dist/sd/apps/wiirdle
-	@cp -r src/* dist/sd/apps/wiirdle/data
+configure:
+	cmake -S . -B $(BUILD_DIR) -G Ninja \
+		-DCMAKE_TOOLCHAIN_FILE=$(XSDK_SDK)/cmake/xsdk.cmake \
+		-DXSDK_TOOLCHAIN=$(XSDK_TOOLCHAIN) \
+		-DCMAKE_BUILD_TYPE=$(BUILD_TYPE)
 
-	@cd dist/sd; zip -r -9 ../wiirdle.zip .
+build: configure
+	cmake --build $(BUILD_DIR) --parallel
+
+# Platform-independent game logic tests; no Xbox or cross compiler needed.
+test:
+	$(HOST_CC) -std=c17 -Wall -Wextra -Werror -Isrc tests/test_logic.c -o /tmp/360rdle-test
+	/tmp/360rdle-test
+	rm -f /tmp/360rdle-test
 
 clean:
-	@rm -rf dist
+	rm -rf $(BUILD_DIR)
