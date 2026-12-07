@@ -248,10 +248,14 @@ static void load_game(void)
     }
 
     current_day_index = get_day_index();
-    if (game.day_index != current_day_index)
+    if (game.day_index != current_day_index) {
         reset_daily_game(current_day_index);
-    else
+    } else {
         current_solution = RDL_SOLUTIONS[current_day_index % RDL_SOLUTION_COUNT];
+        /* Match the Wii version: reopening a completed daily puzzle starts at its stats screen. */
+        if (game.completed)
+            screen = SCREEN_STATS;
+    }
 }
 
 static void update_day(void)
