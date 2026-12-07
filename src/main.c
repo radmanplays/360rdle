@@ -523,6 +523,16 @@ static uint32_t tile_color(uint8_t state)
     }
 }
 
+static uint32_t keyboard_color(uint8_t state)
+{
+    switch (state) {
+    case 1: return 0xFF3A3A3Cu;
+    case 2: return 0xFFB59F3Bu;
+    case 3: return 0xFF538D4Eu;
+    default: return 0xFF818384u;
+    }
+}
+
 static void draw_board(bool compact, int top)
 {
     const int tile = compact ? 40 : 60;
@@ -587,12 +597,8 @@ static void draw_keyboard(bool compact, int top)
             uint32_t color = 0xFF818384u;
             uint32_t text_color = 0xFFFFFFFFu;
 
-            if (row == 2 && column == 0)
-                color = 0xFF538D4Eu;
-            else if (row == 2 && column == 8)
-                color = 0xFF3A3A3Cu;
-            else if (label && label[0] >= 'A' && label[0] <= 'Z')
-                color = tile_color(game.key_states[label[0] - 'A']);
+            if (label && label[0] >= 'A' && label[0] <= 'Z')
+                color = keyboard_color(game.key_states[label[0] - 'A']);
 
             if (selected) {
                 color = 0xFFE5E5E5u;
@@ -730,7 +736,7 @@ static void draw_result(void)
     char answer[64];
     (void)snprintf(answer, sizeof answer, "ANSWER: %s", current_solution);
     draw_centered(compact_layout ? 320 : 520, 2, 0xFFFFFFFFu, answer);
-    draw_centered(compact_layout ? 355 : 565, 1, 0xFFB8B8B8u,
+    draw_centered(compact_layout ? 365 : 565, 1, 0xFFB8B8B8u,
                   game.won_today ? "PUZZLE SOLVED" : "OUT OF GUESSES");
     draw_centered(compact_layout ? 455 : 680, 1,
                   0xFFB8B8B8u, "A OR B: BACK TO STATISTICS   BACK: QUIT");
