@@ -29,25 +29,19 @@ The on-screen keyboard also contains selectable **ENTER** and **DEL** keys. Hold
 
 ## Build requirements
 
-360rdle uses the CMake integration supplied by XSDK. Follow the [XSDK getting-started guide](https://github.com/xenosworks/xsdk/blob/main/docs/GETTING_STARTED.md) to install its Linux toolchain and SDK. XSDK's documented build environment is Linux or Debian under WSL 2. Running the resulting unsigned XEX requires an RGH/JTAG Xbox 360 or another setup that can launch unsigned homebrew; a retail console cannot load it.
+360rdle uses the XSDK PowerPC toolchain and the SDK's XEX packer. Follow the [XSDK getting-started guide](https://github.com/xenosworks/xsdk/blob/main/docs/GETTING_STARTED.md) to build/install the SDK and toolchain on Linux or Debian under WSL 2. Running the resulting unsigned XEX requires an RGH/JTAG Xbox 360 or another setup that can launch unsigned homebrew; a retail console cannot load it.
 
-With XSDK installed in the default locations from its guide:
-
-```sh
-make
-```
-
-Or configure directly:
+Set the SDK paths and build:
 
 ```sh
-cmake -S . -B build -G Ninja \
-  -DCMAKE_TOOLCHAIN_FILE=$HOME/xsdk/cmake/xsdk.cmake \
-  -DXSDK_TOOLCHAIN=$HOME/xsdk-gcc \
-  -DCMAKE_BUILD_TYPE=Release
-cmake --build build --parallel
+export XSDK_TOOLCHAIN="$HOME/xsdk-gcc"
+export XSDK_SDK="$HOME/xsdk"
+make xbox360
 ```
 
-The output is **`build/360rdle.xex`**. Copy it to the console using FTP or USB and launch it from a homebrew dashboard or file manager.
+The Makefile compiles with the XSDK PowerPC compiler, links against `libxsdk.a`, runs XSDK's Xenia compatibility scan, and packages the executable with `elf2xex.py`. The output is **`build/360rdle.xex`**. A CMake target is also provided for developers using a full current XSDK checkout with its `cmake/xsdk.cmake` integration.
+
+Copy the XEX to the console using FTP or USB and launch it from a homebrew dashboard or file manager.
 
 ## Automated builds and tests
 

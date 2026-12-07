@@ -44,7 +44,7 @@ Replace the WiiLÖVE runtime with a native Xbox 360 title built as an unsigned X
 - [x] Replace Wii pointer input with D-pad / left-stick keyboard navigation and mapped Xbox buttons.
 - [x] Replace Wii graphics with XSDK 720p presentation and GPU-backed bitmap text.
 - [x] Add local save data, stats, help, result view, daily date selection, and optional rumble.
-- [x] Add a native XSDK CMake target and GitHub Actions build workflow.
+- [x] Add a native XSDK Makefile build (including Xenia scan and XEX packaging), an optional CMake target, and GitHub Actions build workflow.
 - [ ] Confirm the GitHub Actions XEX cross-build succeeds on this branch.
 - [ ] Run the generated XEX under Xenia as an additional smoke test.
 - [ ] Test on real RGH/JTAG hardware at 720p, including controls, persistence, daily rollover, and dashboard exit.
