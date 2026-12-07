@@ -611,17 +611,19 @@ static float px_y(float y)
 
 static void draw_text(int x, int y, uint32_t style, uint32_t color, const char *text)
 {
-    rdl_font_draw((int32_t)px_x((float)x), (int32_t)px_y((float)y), style, color, text);
+    rdl_font_draw((int32_t)px_x((float)x), (int32_t)px_y((float)y),
+                  style, layout_scale(), color, text);
 }
 
 static void draw_centered(int y, uint32_t style, uint32_t color, const char *text)
 {
     uint32_t width = 0;
     uint32_t height = 0;
-    rdl_font_measure(style, text, &width, &height);
+    const float scale = layout_scale();
+    rdl_font_measure(style, scale, text, &width, &height);
     (void)height;
-    const float x = (640.0f - (float)width / layout_scale()) * 0.5f;
-    draw_text((int)x, y, style, color, text);
+    const float x = layout_offset_x() + (640.0f * scale - (float)width) * 0.5f;
+    rdl_font_draw((int32_t)x, (int32_t)px_y((float)y), style, scale, color, text);
 }
 
 static void draw_rect(float x, float y, float width, float height, uint32_t color)
@@ -641,11 +643,11 @@ static void draw_text_in_rect(
 {
     uint32_t text_width = 0;
     uint32_t text_height = 0;
-    rdl_font_measure(style, text, &text_width, &text_height);
     const float scale = layout_scale();
+    rdl_font_measure(style, scale, text, &text_width, &text_height);
     const float draw_x = px_x(x) + (width * scale - (float)text_width) * 0.5f;
     const float draw_y = px_y(y) + (height * scale - (float)text_height) * 0.5f;
-    rdl_font_draw((int32_t)draw_x, (int32_t)draw_y, style, color, text);
+    rdl_font_draw((int32_t)draw_x, (int32_t)draw_y, style, scale, color, text);
 }
 
 static uint32_t tile_color(uint8_t state)
@@ -779,15 +781,15 @@ static void draw_widescreen_margins(void)
     const int rows[] = { 142, 284, 412 };
     for (size_t i = 0; i < sizeof rows / sizeof rows[0]; ++i) {
         rdl_font_draw(18, (int32_t)(layout_offset_y() + (float)rows[i] * scale),
-                      RDL_FONT_BODY, 0xFF080808u, left_words[i]);
+                      RDL_FONT_BODY, 1.0f, 0xFF080808u, left_words[i]);
         uint32_t width = 0;
         uint32_t height = 0;
-        rdl_font_measure(RDL_FONT_BODY, right_words[i], &width, &height);
+        rdl_font_measure(RDL_FONT_BODY, 1.0f, right_words[i], &width, &height);
         (void)height;
         rdl_font_draw((int32_t)((float)screen_width - margin +
                       (margin - (float)width) * 0.5f),
                       (int32_t)(layout_offset_y() + (float)rows[i] * scale),
-                      RDL_FONT_BODY, 0xFF080808u, right_words[i]);
+                      RDL_FONT_BODY, 1.0f, 0xFF080808u, right_words[i]);
     }
 }
 

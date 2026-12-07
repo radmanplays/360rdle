@@ -291,15 +291,15 @@ static void put_quad(
     ++font.block_glyphs;
 }
 
-void rdl_font_draw(int32_t x, int32_t y, uint32_t style, uint32_t argb, const char *text)
+void rdl_font_draw(int32_t x, int32_t y, uint32_t style, float scale, uint32_t argb, const char *text)
 {
-    if (!font.ring || style > RDL_FONT_TILE || !text)
+    if (!font.ring || style > RDL_FONT_TILE || !text || scale <= 0.0f)
         return;
     set_state(argb, false);
     const float atlas_width = (float)RDL_FONT_ATLAS_WIDTH;
     const float atlas_height = (float)RDL_FONT_ATLAS_HEIGHT;
     float pen_x = (float)x;
-    float baseline_y = (float)y + rdl_font_ascent[style];
+    float baseline_y = (float)y + (float)rdl_font_ascent[style] * scale;
     const float origin_x = (float)x;
     if (font.block_glyphs == GLYPHS_PER_BLOCK)
         next_block();
@@ -309,7 +309,7 @@ void rdl_font_draw(int32_t x, int32_t y, uint32_t style, uint32_t argb, const ch
         const unsigned char byte = *at;
         if (byte == '\n') {
             pen_x = origin_x;
-            baseline_y += rdl_font_line_height[style];
+            baseline_y += (float)rdl_font_line_height[style] * scale;
             continue;
         }
         unsigned char character = byte;
@@ -319,17 +319,17 @@ void rdl_font_draw(int32_t x, int32_t y, uint32_t style, uint32_t argb, const ch
         const RdlFontGlyph *glyph =
             &rdl_font_glyphs[style][character - RDL_FONT_FIRST_CHAR];
         if (glyph->width && glyph->height) {
-            const float left = pen_x + glyph->bearing_x;
-            const float top = baseline_y + glyph->bearing_y;
-            const float right = left + glyph->width;
-            const float bottom = top + glyph->height;
+            const float left = pen_x + (float)glyph->bearing_x * scale;
+            const float top = baseline_y + (float)glyph->bearing_y * scale;
+            const float right = left + (float)glyph->width * scale;
+            const float bottom = top + (float)glyph->height * scale;
             const float u = (float)glyph->u / atlas_width;
             const float v = (float)glyph->v / atlas_height;
             const float u_right = (float)(glyph->u + glyph->width) / atlas_width;
             const float v_bottom = (float)(glyph->v + glyph->height) / atlas_height;
             put_quad(left, top, right, bottom, u, v, u_right, v_bottom);
         }
-        pen_x += (float)glyph->advance_q6 / 64.0f;
+        pen_x += ((float)glyph->advance_q6 / 64.0f) * scale;
         if (font.block_glyphs == GLYPHS_PER_BLOCK) {
             draw_piece(first);
             next_block();
@@ -339,9 +339,9 @@ void rdl_font_draw(int32_t x, int32_t y, uint32_t style, uint32_t argb, const ch
     draw_piece(first);
 }
 
-void rdl_font_measure(uint32_t style, const char *text, uint32_t *width, uint32_t *height)
+void rdl_font_measure(uint32_t style, float scale, const char *text, uint32_t *width, uint32_t *height)
 {
-    if (!width || !height || style > RDL_FONT_TILE || !text) {
+    if (!width || !height || style > RDL_FONT_TILE || !text || scale <= 0.0f) {
         if (width) *width = 0;
         if (height) *height = 0;
         return;
@@ -365,8 +365,10 @@ void rdl_font_measure(uint32_t style, const char *text, uint32_t *width, uint32_
     }
     if (line_q6 > longest_q6)
         longest_q6 = line_q6;
-    *width = (longest_q6 + 63u) / 64u;
-    *height = lines * rdl_font_line_height[style];
+    const float measured_width = ((float)longest_q6 / 64.0f) * scale;
+    const float measured_height = (float)(lines * rdl_font_line_height[style]) * scale;
+    *width = (uint32_t)(measured_width + 0.9999f);
+    *height = (uint32_t)(measured_height + 0.9999f);
 }
 
 void rdl_font_rect(float x, float y, float width, float height, uint32_t argb)
