@@ -20,11 +20,12 @@ Replace the WiiLÖVE runtime with a native Xbox 360 title built as an unsigned X
 
 - `XamInputGetState` replaces Wii Remote pointer/button polling. The D-pad and left stick navigate a logical cursor over the QWERTY keyboard; A selects, B deletes, X submits, Start opens statistics, Y opens help, LB toggles rumble, and Back saves and exits.
 - `XamInputSetState` drives controller vibration. Vibration pulses are time-limited and disabled when the user turns rumble off.
-- `xsdk_gpu_open`, `xsdk_text_open`, `xsdk_present_open(XSDK_DISPLAY_720P, ...)`, and `xsdk_present_begin/end` own the graphics lifecycle. XSDK's bitmap-font renderer draws the board, keyboard, panels, and labels through the GPU.
-- The standard render target is 1280×720. Layout uses the actual returned dimensions and has a smaller 640×480 fallback for the interlaced display mode.
-- UI rectangles are emitted as runs of the bitmap font's full-block glyph. This avoids per-frame texture creation and CPU-side framebuffer drawing.
+- `xsdk_gpu_open`, the custom antialiased font renderer, `xsdk_present_open(XSDK_DISPLAY_720P, ...)`, and `xsdk_present_begin/end` own the graphics lifecycle. Three DejaVu Sans atlas pages at 12, 25 and 30 pixels mirror Wiirdle's original three LÖVE font roles; an R8 coverage atlas is linearly sampled by the Xenos GPU.
+- The standard render target is 1280×720. The original 640×480 Wii composition is uniformly scaled and centered inside the widescreen target; it is not stretched. Additional low-contrast word floaters occupy the side margins.
+- UI rectangles and keyboard keys are drawn as GPU quads from a solid R8 texture, with no CPU-side framebuffer drawing or per-frame texture creation.
+- The game layout preserves the Wii board, keyboard coordinates, floaters, stats panel slide/fade, tile palette, and three original font size roles. Controller navigation replaces the Wii pointer while keeping the same keyboard grid.
 - The answer and accepted-word lists are compiled into the title. There are no network or Xbox Live dependencies.
-- The console's local timezone is used for the daily puzzle boundary. Save data is stored locally in `game:\360rdle.sav` with a version and checksum.
+- The console's local timezone is used for the daily puzzle boundary. Save data is stored in an XAM title-specific content package mounted as `save:` and flushed/unmounted at exit, with a version and checksum. A previous `game:\\360rdle.sav` is migrated automatically. Version-1 saves preserve the earlier port's answer-index mapping for the current board; the next daily rollover switches to the original Wii answer schedule.
 
 ## Build and CI plan
 
@@ -42,11 +43,14 @@ Replace the WiiLÖVE runtime with a native Xbox 360 title built as an unsigned X
 - [x] Preserve the GPL licence and original author attribution.
 - [x] Implement duplicate-aware guess evaluation and host regression tests.
 - [x] Replace Wii pointer input with D-pad / left-stick keyboard navigation and mapped Xbox buttons.
-- [x] Replace Wii graphics with XSDK 720p presentation and GPU-backed bitmap text.
-- [x] Add local save data, stats, help, result view, daily date selection, and optional rumble.
+- [x] Replace Wii graphics with XSDK 720p presentation and a GPU-rendered antialiased proportional font atlas.
+- [x] Add stats, help, result view, daily date selection, and optional rumble.
+- [x] Migrate saves to a title-specific XAM package and flush it on exit.
+- [x] Preserve v1 save-answer association during upgrade and use the original Wii answer indexing on the next daily puzzle.
+- [x] Restore Wii-style stats slide/fade and proportional keyboard/tile sizing.
 - [x] Add a native XSDK Makefile build (including Xenia scan and XEX packaging), an optional CMake target, and GitHub Actions build workflow.
-- [ ] Confirm the GitHub Actions XEX cross-build succeeds on this branch.
+- [ ] Confirm the revised font-atlas generation and XEX cross-build pass in GitHub Actions.
 - [ ] Run the generated XEX under Xenia as an additional smoke test.
 - [ ] Test on real RGH/JTAG hardware at 720p, including controls, persistence, daily rollover, and dashboard exit.
 
-A successful compile is not the same as a fully validated console port. The final three checks require CI and runtime execution and should not be marked complete until actually observed.
+A successful compile is not the same as a fully validated console port. Verify the updated antialiased font renderer and title save package on the target console before marking the remaining runtime checks complete.

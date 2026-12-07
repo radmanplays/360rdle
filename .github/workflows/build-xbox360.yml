@@ -27,12 +27,18 @@ jobs:
     name: Cross-compile Xbox 360 XEX
     needs: test
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     container:
       image: ghcr.io/classicube/minimal-xsdk:latest
     steps:
       - name: Check out source
         uses: actions/checkout@v5
+
+      - name: Install the antialiased font build dependency
+        shell: bash
+        run: |
+          apt-get update
+          DEBIAN_FRONTEND=noninteractive apt-get install -y fonts-dejavu-core python3-pil
 
       - name: Build XEX with XSDK
         shell: bash
