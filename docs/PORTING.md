@@ -49,7 +49,7 @@ Replace the WiiLÖVE runtime with a native Xbox 360 title built as an unsigned X
 - [x] Preserve v1 save-answer association during upgrade and use the original Wii answer indexing on the next daily puzzle.
 - [x] Restore Wii-style stats slide/fade and proportional keyboard/tile sizing.
 - [x] Add a native XSDK Makefile build (including Xenia scan and XEX packaging), an optional CMake target, and GitHub Actions build workflow.
-- [ ] Confirm the revised font-atlas generation and XEX cross-build pass in GitHub Actions.
+- [x] Confirm the revised font-atlas generation and XEX cross-build pass in GitHub Actions.
 - [ ] Run the generated XEX under Xenia as an additional smoke test.
 - [ ] Test on real RGH/JTAG hardware at 720p, including controls, persistence, daily rollover, and dashboard exit.
 
