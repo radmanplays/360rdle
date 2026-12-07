@@ -630,7 +630,7 @@ static void draw_game(void)
         draw_centered(compact_layout ? 440 : 660, 1,
                       0xFFFFD166u, status_message);
 
-    draw_text(16, compact_layout ? 465 : 690, 1, 0xFF9A9A9Au,
+    draw_text(16, compact_layout ? 460 : 690, 1, 0xFF9A9A9Au,
               "D-PAD / LEFT STICK MOVE   A SELECT   B DELETE   X ENTER   START STATS   Y HELP   BACK QUIT");
 }
 
