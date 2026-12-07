@@ -28,7 +28,6 @@ check-xsdk:
 	@test -x "$(XSDK_OBJDUMP)" || { echo "Missing XSDK objdump: $(XSDK_OBJDUMP)" >&2; exit 1; }
 	@test -f "$(XSDK_LIB)" || { echo "Missing XSDK library: $(XSDK_LIB)" >&2; exit 1; }
 	@test -f "$(XSDK_LINKER_SCRIPT)" || { echo "Missing XSDK linker script: $(XSDK_LINKER_SCRIPT)" >&2; exit 1; }
-	@test -f "$(XSDK_SDK)/src/text_shaders.h" || { echo "Missing XSDK text shader header" >&2; exit 1; }
 
 $(FONT_ATLAS): tools/gen_font_atlas.py
 	@mkdir -p $(BUILD_DIR)

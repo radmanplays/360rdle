@@ -63,6 +63,6 @@ The tests cover exact matches, duplicate-letter allocation, dictionary lookup, d
 
 ## Data and licence
 
-The original Wiirdle gameplay and word data are by HTV04 and are licensed under **GPL-3.0-or-later**. 360rdle remains under the same licence; see [LICENSE](LICENSE). The XSDK SDK is a separate MIT-licensed project and is not vendored into this repository.
+The original Wiirdle gameplay and word data are by HTV04 and are licensed under **GPL-3.0-or-later**. 360rdle remains under the same licence; see [LICENSE](LICENSE). The XSDK SDK and toolchain remain separate; the small generated text-shader header used by the renderer is included under the XSDK MIT licence in [third_party/XSDK-LICENSE](third_party/XSDK-LICENSE). The generated DejaVu atlas uses the separate font notice in [FONT-NOTICE.txt](FONT-NOTICE.txt).
 
 Wordle was originally created by Josh Wardle. 360rdle is an unofficial homebrew project and is not affiliated with or endorsed by the New York Times or Microsoft.
