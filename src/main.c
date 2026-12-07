@@ -537,14 +537,15 @@ static void draw_board(bool compact, int top)
             draw_solid_rect(x, y, glyph_columns, glyph_rows,
                             state ? tile_color(state) : 0xFF565758u);
             if (state == 0)
-                draw_solid_rect(x + 10, y + (compact ? 10 : 10),
-                                glyph_columns - 2, 1, 0xFF121213u);
+                draw_solid_rect(x + 10, y + 10,
+                                glyph_columns - 2, glyph_rows - 1,
+                                0xFF121213u);
 
             const char letter = game.attempts[row][column];
             if (letter >= 'A' && letter <= 'Z') {
                 char text[2] = { letter, '\0' };
                 const int offset_x = compact ? 15 : 20;
-                const int offset_y = compact ? 10 : 10;
+                const int offset_y = 10;
                 draw_text(x + offset_x, y + offset_y,
                           compact ? 1u : 2u, 0xFFFFFFFFu, text);
             }
