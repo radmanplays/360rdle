@@ -47,6 +47,8 @@ typedef struct {
     XsdkBlendState blend;
     XsdkDepthStencilState depth_stencil;
     XsdkRasterState raster;
+    uint32_t viewport_width;
+    uint32_t viewport_height;
     uint32_t block;
     uint32_t block_glyphs;
     uint32_t fences[RING_BLOCKS];
@@ -174,10 +176,15 @@ static void release(void)
     font = (SmoothFont){ 0 };
 }
 
-NTSTATUS rdl_font_open(void)
+NTSTATUS rdl_font_open(uint32_t viewport_width, uint32_t viewport_height)
 {
+    if (!viewport_width || !viewport_height)
+        return STATUS_INVALID_PARAMETER;
     if (font.ring)
-        return STATUS_SUCCESS;
+        return font.viewport_width == viewport_width && font.viewport_height == viewport_height ?
+            STATUS_SUCCESS : STATUS_INVALID_PARAMETER;
+    font.viewport_width = viewport_width;
+    font.viewport_height = viewport_height;
     NTSTATUS status = make_textures();
     if (NT_SUCCESS(status))
         status = make_shaders();
@@ -226,9 +233,8 @@ static float channel(uint32_t value)
 
 static void set_state(uint32_t argb, bool solid)
 {
-    float view_width;
-    float view_height;
-    xsdk_gpu_viewport_size(&view_width, &view_height);
+    const float view_width = (float)font.viewport_width;
+    const float view_height = (float)font.viewport_height;
     const float to_clip[4] = { 2.0f / view_width, -2.0f / view_height, -1.0f, 1.0f };
     const float colour[4] = {
         channel(argb >> 16), channel(argb >> 8), channel(argb), channel(argb >> 24)

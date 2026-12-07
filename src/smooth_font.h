@@ -11,7 +11,7 @@ enum {
     RDL_FONT_TILE = 2
 };
 
-NTSTATUS rdl_font_open(void);
+NTSTATUS rdl_font_open(uint32_t viewport_width, uint32_t viewport_height);
 void rdl_font_close(void);
 void rdl_font_draw(int32_t x, int32_t y, uint32_t style, uint32_t argb, const char *text);
 void rdl_font_measure(uint32_t style, const char *text, uint32_t *width, uint32_t *height);

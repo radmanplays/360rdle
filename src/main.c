@@ -964,20 +964,20 @@ int main(void)
         return 1;
     }
 
-    status = rdl_font_open();
-    if (!NT_SUCCESS(status)) {
-        xsdk_log_write("360rdle: antialiased font initialization failed: 0x%08X",
-                       (unsigned)status);
-        (void)xsdk_gpu_close();
-        return 1;
-    }
-
     status = xsdk_present_open(XSDK_DISPLAY_720P, PRESENT_BUFFERS,
                                SWAP_INTERVAL, &screen_width, &screen_height);
     if (!NT_SUCCESS(status)) {
         xsdk_log_write("360rdle: xsdk_present_open failed: 0x%08X",
                        (unsigned)status);
-        rdl_font_close();
+        (void)xsdk_gpu_close();
+        return 1;
+    }
+
+    status = rdl_font_open(screen_width, screen_height);
+    if (!NT_SUCCESS(status)) {
+        xsdk_log_write("360rdle: antialiased font initialization failed: 0x%08X",
+                       (unsigned)status);
+        xsdk_present_close();
         (void)xsdk_gpu_close();
         return 1;
     }
