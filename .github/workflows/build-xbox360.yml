@@ -52,13 +52,18 @@ jobs:
           cmake --version
           ninja --version
 
+      - name: Inspect XSDK paths in the build image
+        shell: bash
+        run: |
+          echo "HOME=$HOME"
+          ls -ld /usr/local/xsdk /usr/local/xsdk-gcc /opt/xsdk /opt/xsdk-gcc 2>/dev/null || true
+          find /usr/local /opt -maxdepth 6 -type f \( -name xsdk.cmake -o -name powerpc-xsdk-elf-gcc \) -print 2>/dev/null | head -40
+
       - name: Configure XSDK cross-build
         shell: bash
         run: |
           export XSDK_TOOLCHAIN=/usr/local/xsdk-gcc
           export XSDK_SDK=/usr/local/xsdk
-          test -x "$XSDK_TOOLCHAIN/bin/powerpc-xsdk-elf-gcc"
-          test -f "$XSDK_SDK/cmake/xsdk.cmake"
           cmake -S . -B build -G Ninja \
             -DCMAKE_TOOLCHAIN_FILE="$XSDK_SDK/cmake/xsdk.cmake" \
             -DXSDK_TOOLCHAIN="$XSDK_TOOLCHAIN" \
