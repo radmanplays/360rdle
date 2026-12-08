@@ -94,9 +94,9 @@ static bool stats_closing;
 static float selection_pop;
 
 static const char *const key_labels[3][10] = {
-    { "Q", "W", "E", "R", "T", "Y", "U", "I", "O", "P" },
-    { "A", "S", "D", "F", "G", "H", "J", "K", "L", NULL },
-    { "enter", "Z", "X", "C", "V", "B", "N", "M", "< (B)", NULL }
+    { "q", "w", "e", "r", "t", "y", "u", "i", "o", "p" },
+    { "a", "s", "d", "f", "g", "h", "j", "k", "l", NULL },
+    { "enter", "z", "x", "c", "v", "b", "n", "m", "< (B)", NULL }
 };
 static const unsigned key_counts[3] = { 10, 9, 9 };
 
@@ -451,8 +451,8 @@ static void select_keyboard_key(void)
         delete_letter();
     } else {
         const char *label = key_labels[keyboard_row][keyboard_column];
-        if (label && label[0] >= 'A' && label[0] <= 'Z')
-            add_letter(label[0]);
+        if (label && label[0] >= 'a' && label[0] <= 'z')
+            add_letter((char)(label[0] - 'a' + 'A'));
     }
 }
 
@@ -471,7 +471,7 @@ static void move_cursor(int dx, int dy)
         if (keyboard_column >= (int)key_counts[keyboard_row])
             keyboard_column = (int)key_counts[keyboard_row] - 1;
     }
-    selection_pop = 1.0f;
+    selection_pop = 0.0f;
     rumble_pulse();
 }
 
@@ -704,7 +704,7 @@ typedef struct {
     const char *word;
 } Floater;
 
-static Floater floaters[16];
+static Floater floaters[32];
 static unsigned floater_spawn_frames;
 
 static void spawn_floater(void)
@@ -783,8 +783,8 @@ static void draw_keyboard(void)
             const char *label = key_labels[row][column];
             uint32_t color = 0xFF818384u;
 
-            if (label && label[0] >= 'A' && label[0] <= 'Z')
-                color = tile_color(game.key_states[label[0] - 'A']);
+            if (label && label[0] >= 'a' && label[0] <= 'z')
+                color = tile_color(game.key_states[label[0] - 'a']);
 
             float button_x = (float)x;
             float button_y = (float)y;
@@ -1080,10 +1080,10 @@ int main(void)
                     stats_progress = 1.0f;
             }
         }
-        if (selection_pop > 0.0f) {
-            selection_pop *= 0.82f;
-            if (selection_pop < 0.02f)
-                selection_pop = 0.0f;
+        if (selection_pop < 1.0f) {
+            selection_pop += 1.0f / 6.0f;
+            if (selection_pop > 1.0f)
+                selection_pop = 1.0f;
         }
         if (message_frames > 0)
             --message_frames;
