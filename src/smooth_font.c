@@ -15,7 +15,6 @@
 #include "xsdk/texture.h"
 
 enum {
-    CELL_SIZE = 64,
     SOLID_SIZE = 32,
     RING_BYTES = 0x40000,
     RING_BLOCKS = 4,
