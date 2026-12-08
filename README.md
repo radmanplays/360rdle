@@ -12,6 +12,7 @@
 - Controller-driven QWERTY keyboard, statistics, instructions, and result screen.
 - Proportional antialiased DejaVu Sans type rendered from a 2×-density, linearly sampled Xenos R8 atlas, with 24px, 50px and 60px source glyphs mapped cleanly to the 12px, 25px and 30px UI roles.
 - Wii-style rounded keyboard keys, animated selection scaling and colour lightening, the original three-second floating-word cadence, and the matching statistics panel layout, fade/slide timing and guess-distribution bars.
+- Re-spaced the menu/version label, statistics values and labels, guess distribution, and results heading; removed legacy game branding, the repository URL, and the in-game author credit.
 
 ## Xbox 360 controls
 
