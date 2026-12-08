@@ -1,0 +1,58 @@
+name: Build 360rdle (Xbox 360)
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: 360rdle-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Host-side game logic tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v5
+      - name: Run regression tests
+        run: make test
+
+  build:
+    name: Cross-compile Xbox 360 XEX
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    container:
+      image: ghcr.io/classicube/minimal-xsdk:latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v5
+
+      - name: Install the antialiased font build dependency
+        shell: bash
+        run: |
+          apt-get update
+          DEBIAN_FRONTEND=noninteractive apt-get install -y fonts-dejavu-core python3-pil
+
+      - name: Build XEX with XSDK
+        shell: bash
+        run: |
+          export XSDK_TOOLCHAIN=/usr/local/xsdk-gcc
+          export XSDK_SDK=/usr/local/xsdk
+          make xbox360
+          test -s build/360rdle.xex
+          wc -c < build/360rdle.xex
+
+      - name: Upload XEX artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: 360rdle-xbox360-xex
+          path: build/360rdle.xex
+          if-no-files-found: error
+          retention-days: 30
