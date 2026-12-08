@@ -867,8 +867,8 @@ static void draw_stats(void)
     const uint32_t fade_alpha = (uint32_t)(stats_progress * 64.0f);
 
     draw_rect(0.0f, 0.0f, 640.0f, 480.0f, fade_alpha << 24);
-    draw_rect(106.0f, panel_y, 428.0f, 320.0f, 0xFF818384u);
-    draw_outline(106.0f, panel_y, 428.0f, 320.0f, 1.0f, 0xFF626465u);
+    draw_rect(106.0f, panel_y, 426.0f, 320.0f, 0xFF818384u);
+    draw_outline(106.0f, panel_y, 426.0f, 320.0f, 1.0f, 0xFF626465u);
     draw_centered((int)panel_y + 20, RDL_FONT_TITLE, 0xFFFFFFFFu, "Statistics");
 
     const unsigned win_rate = game.played ?

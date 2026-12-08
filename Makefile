@@ -33,11 +33,11 @@ $(FONT_ATLAS): tools/gen_font_atlas.py
 	@mkdir -p $(BUILD_DIR)
 	$(PYTHON) tools/gen_font_atlas.py --output $@
 
-$(BUILD_DIR)/main.o: src/main.c src/wordle_logic.h src/word_lists.h
+$(BUILD_DIR)/main.o: src/main.c src/smooth_font.h src/wordle_logic.h src/word_lists.h
 	@mkdir -p $(BUILD_DIR)
 	$(XSDK_CC) $(XSDK_CFLAGS) $(XSDK_CPPFLAGS) -c $< -o $@
 
-$(BUILD_DIR)/smooth_font.o: src/smooth_font.c src/smooth_font.h $(FONT_ATLAS)
+$(BUILD_DIR)/smooth_font.o: src/smooth_font.c src/smooth_font.h src/text_shaders.h $(FONT_ATLAS)
 	@mkdir -p $(BUILD_DIR)
 	$(XSDK_CC) $(XSDK_CFLAGS) $(XSDK_CPPFLAGS) -c $< -o $@
 
