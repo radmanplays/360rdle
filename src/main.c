@@ -877,7 +877,7 @@ static void draw_stats(void)
                                  RDL_FONT_BODY, 0xFFFFFFFFu, labels[i]);
     }
 
-    draw_shadow_text((int)panel_x + 50, (int)panel_y + 115,
+    draw_shadow_text((int)panel_x + 50, (int)panel_y + 112,
                      RDL_FONT_BODY, 0xFFFFFFFFu, "Guess distribution");
 
     unsigned maximum = 0;
@@ -894,7 +894,7 @@ static void draw_stats(void)
         const unsigned count = (unsigned)game.guess_distribution[i];
         const float fraction = maximum ? (float)count / (float)maximum : 0.0f;
         const float bar_width = 15.0f + 298.0f * fraction;
-        const float bar_y = panel_y + 134.0f + (float)i * 18.0f;
+        const float bar_y = panel_y + 136.0f + (float)i * 18.0f;
         const float bar_x = panel_x + 60.0f;
         char number[8];
         char count_text[16];
