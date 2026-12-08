@@ -5,12 +5,12 @@
 ## Features
 
 - Native Xbox 360 `.xex` executable.
-- 1280×720 widescreen rendering through XSDK's 720p presentation path. The original 640×480 Wii composition is uniformly scaled and centered, preserving square tiles and type proportions without stretching; subtle word floaters fill the widescreen side margins.
+- Native 1280×720 (16:9) widescreen rendering through XSDK's 720p presentation path. The board, keyboard, and panels are centred in the full-width layout, with menu information using the expanded left and right areas.
 - Six guesses per daily five-letter puzzle, duplicate-letter scoring, and the original word data: **6,479 source guess words** and **1,037 scheduled answers**. The port adds the 29 answer words missing from the source guess list, for 6,508 accepted guesses total, so every scheduled puzzle can be solved.
 - Fully offline daily puzzles. The word lists are compiled into the executable; the game makes no network requests and does not use Xbox Live. After the bundled answer schedule is exhausted, it deterministically wraps to the start of that schedule.
 - Title-specific Xbox save-package data for the current puzzle, rumble preference, games played, wins, streaks, and guess distribution. Earlier launch-folder saves are migrated automatically, including completed-game and old answer-schedule state.
 - Controller-driven QWERTY keyboard, statistics, instructions, and result screen.
-- Proportional antialiased DejaVu Sans type rendered through a linearly sampled Xenos R8 atlas, with separate 12px, 25px and 30px roles matching Wiirdle's original body, logo and tile fonts.
+- Proportional antialiased DejaVu Sans type rendered from a 2×-density, linearly sampled Xenos R8 atlas, with 24px, 50px and 60px source glyphs mapped cleanly to the 12px, 25px and 30px UI roles.
 - Wii-style rounded keyboard keys, animated selection scaling and colour lightening, the original three-second floating-word cadence, and the matching statistics panel layout, fade/slide timing and guess-distribution bars.
 
 ## Xbox 360 controls
@@ -46,7 +46,7 @@ export XSDK_SDK="$HOME/xsdk"
 make xbox360
 ```
 
-The Makefile generates an antialiased font atlas from the installed DejaVu Sans font, compiles with the XSDK PowerPC compiler, links against `libxsdk.a`, runs XSDK's Xenia compatibility scan, and packages the executable with `elf2xex.py`. The font derives from Bitstream Vera; see [FONT-NOTICE.txt](FONT-NOTICE.txt). The output is **`build/360rdle.xex`**. A CMake target is also provided for developers using a full current XSDK checkout with its `cmake/xsdk.cmake` integration.
+The Makefile generates a 2×-density antialiased font atlas from the installed DejaVu Sans font, compiles with the XSDK PowerPC compiler, links against `libxsdk.a`, runs XSDK's Xenia compatibility scan, and packages the executable with `elf2xex.py`. The font derives from Bitstream Vera; see [FONT-NOTICE.txt](FONT-NOTICE.txt). The output is **`build/360rdle.xex`**. A CMake target is also provided for developers using a full current XSDK checkout with its `cmake/xsdk.cmake` integration.
 
 Copy the XEX to the console using FTP or USB and launch it from a homebrew dashboard or file manager.
 
