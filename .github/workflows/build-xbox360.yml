@@ -85,10 +85,9 @@ jobs:
             gh release create "$TAG" \
               --title "$TITLE" \
               --notes "Automated Xbox 360 build from commit $GITHUB_SHA." \
-              --prerelease \
               --target "$GITHUB_SHA"
           else
-            gh release edit "$TAG" --title "$TITLE" --prerelease
+            gh release edit "$TAG" --title "$TITLE"
           fi
 
           gh release upload "$TAG" release/360rdle.xex --clobber
