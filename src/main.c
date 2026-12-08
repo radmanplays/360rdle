@@ -834,12 +834,12 @@ static void draw_game(void)
     draw_text(30, 22, RDL_FONT_TITLE, 0xFFFFFFFFu, "360RDLE");
     draw_text(32, 54, RDL_FONT_BODY, 0xFFB8B8B8u, "v1.0.0");
     draw_text(30, 88, RDL_FONT_BODY, 0xFFFFFFFFu, "Press START to view stats");
-    draw_text(30, 103, RDL_FONT_BODY, 0xFFFFFFFFu, "and change settings");
+    draw_text(30, 106, RDL_FONT_BODY, 0xFFFFFFFFu, "and change settings");
 
     draw_text(610, 17, RDL_FONT_BODY, 0xFFFFFFFFu, "==Credits==");
     draw_text(610, 43, RDL_FONT_BODY, 0xFFFFFFFFu, "Powered by XSDK");
     draw_text(610, 75, RDL_FONT_BODY, 0xFFFFFFFFu, "\"Wordle\" by Josh Wardle");
-    draw_text(610, 90, RDL_FONT_BODY, 0xFFFFFFFFu, "and The New York Times");
+    draw_text(610, 94, RDL_FONT_BODY, 0xFFFFFFFFu, "and The New York Times");
 
     draw_board(false);
     draw_keyboard();
@@ -857,8 +857,8 @@ static void draw_stats(void)
     const uint32_t fade_alpha = (uint32_t)(stats_progress * 64.0f);
 
     draw_rect(0.0f, 0.0f, LAYOUT_WIDTH, 480.0f, fade_alpha << 24);
-    draw_rect(panel_x, panel_y, 426.0f, 320.0f, 0xFF818384u);
-    draw_outline(panel_x, panel_y, 426.0f, 320.0f, 1.0f, 0xFF626465u);
+    draw_rect(panel_x, panel_y, 426.0f, 328.0f, 0xFF818384u);
+    draw_outline(panel_x, panel_y, 426.0f, 328.0f, 1.0f, 0xFF626465u);
     draw_centered((int)panel_y + 20, RDL_FONT_TITLE, 0xFFFFFFFFu, "Statistics");
 
     const unsigned win_rate = game.played ?
@@ -935,12 +935,12 @@ static void draw_stats(void)
     draw_shadow_text((int)panel_x + 50, (int)panel_y + 278,
                      RDL_FONT_BODY, 0xFFFFFFFFu, "==Controls==");
     if (game.completed)
-        draw_shadow_text((int)panel_x + 50, (int)panel_y + 293,
+        draw_shadow_text((int)panel_x + 50, (int)panel_y + 295,
                          RDL_FONT_BODY, 0xFFFFFFFFu, "A: Results    B: Return to game    BACK: Exit");
     else
-        draw_shadow_text((int)panel_x + 50, (int)panel_y + 293,
+        draw_shadow_text((int)panel_x + 50, (int)panel_y + 295,
                          RDL_FONT_BODY, 0xFFFFFFFFu, "B: Return to game    BACK: Exit");
-    draw_shadow_text((int)panel_x + 50, (int)panel_y + 306,
+    draw_shadow_text((int)panel_x + 50, (int)panel_y + 311,
                      RDL_FONT_BODY, 0xFFFFFFFFu,
                      game.rumble_enabled ? "LB: Toggle rumble (enabled)" : "LB: Toggle rumble (disabled)");
 }
