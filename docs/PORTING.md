@@ -20,7 +20,7 @@ Replace the WiiLÖVE runtime with a native Xbox 360 title built as an unsigned X
 
 - `XamInputGetState` replaces Wii Remote pointer/button polling. The D-pad and left stick navigate a logical cursor over the QWERTY keyboard; A selects, B deletes, X submits, Start opens statistics, Y opens help, LB toggles rumble, and Back saves and exits.
 - `XamInputSetState` drives controller vibration. Vibration pulses are time-limited and disabled when the user turns rumble off.
-- `xsdk_gpu_open`, the custom antialiased font renderer, `xsdk_present_open(XSDK_DISPLAY_720P, ...)`, and `xsdk_present_begin/end` own the graphics lifecycle. Three DejaVu Sans atlas pages are rasterized at 2× density (24, 50 and 60 pixels) and sampled down to the 12, 25 and 30 pixel UI roles; an R8 coverage atlas is linearly sampled by the Xenos GPU.
+- `xsdk_gpu_open`, the custom antialiased font renderer, `xsdk_present_open(XSDK_DISPLAY_720P, ...)`, and `xsdk_present_begin/end` own the graphics lifecycle. Three DejaVu Sans atlas pages are rasterized at 3× density (36, 75 and 90 pixels) and sampled down to the 12, 25 and 30 pixel UI roles; a 2048×3024 R8 coverage atlas is linearly sampled by the Xenos GPU.
 - The standard render target is 1280×720 with a native 16:9 logical layout. The board, keyboard, and panels are centred across the full width; menu information uses the additional horizontal space rather than leaving a 4:3 canvas in the middle.
 - UI rectangles and keyboard keys are drawn as GPU quads from a solid R8 texture, with no CPU-side framebuffer drawing or per-frame texture creation.
 - The game layout preserves the Wii board, keyboard coordinates, floaters, stats panel slide/fade, tile palette, and three original font size roles. Controller navigation replaces the Wii pointer while keeping the same keyboard grid.
@@ -43,7 +43,7 @@ Replace the WiiLÖVE runtime with a native Xbox 360 title built as an unsigned X
 - [x] Preserve the GPL licence and original author attribution.
 - [x] Implement duplicate-aware guess evaluation and host regression tests.
 - [x] Replace Wii pointer input with D-pad / left-stick keyboard navigation and mapped Xbox buttons.
-- [x] Replace Wii graphics with XSDK 720p presentation and a GPU-rendered, 2×-density antialiased proportional font atlas.
+- [x] Replace Wii graphics with XSDK 720p presentation and a GPU-rendered, 3×-density antialiased proportional font atlas.
 - [x] Add stats, help, result view, daily date selection, and optional rumble.
 - [x] Migrate saves to a title-specific XAM package and flush it on exit.
 - [x] Preserve v1 save-answer association during upgrade and use the original Wii answer indexing on the next daily puzzle.

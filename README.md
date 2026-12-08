@@ -10,9 +10,9 @@
 - Fully offline daily puzzles. The word lists are compiled into the executable; the game makes no network requests and does not use Xbox Live. After the bundled answer schedule is exhausted, it deterministically wraps to the start of that schedule.
 - Title-specific Xbox save-package data for the current puzzle, rumble preference, games played, wins, streaks, and guess distribution. Earlier launch-folder saves are migrated automatically, including completed-game and old answer-schedule state.
 - Controller-driven QWERTY keyboard, statistics, instructions, and result screen.
-- Proportional antialiased DejaVu Sans type rendered from a 2×-density, linearly sampled Xenos R8 atlas, with 24px, 50px and 60px source glyphs mapped cleanly to the 12px, 25px and 30px UI roles.
+- Proportional antialiased DejaVu Sans type rendered from a 3×-density, linearly sampled Xenos R8 atlas, with 36px, 75px and 90px source glyphs mapped cleanly to the 12px, 25px and 30px UI roles.
 - Wii-style rounded keyboard keys, animated selection scaling and colour lightening, the original three-second floating-word cadence, and the matching statistics panel layout, fade/slide timing and guess-distribution bars.
-- Re-spaced the menu/version label, statistics values and labels, guess distribution, and results heading; removed legacy game branding, the repository URL, and the in-game author credit.
+- Use the full 16:9 1280×720 presentation surface, with expanded spacing for the menu/version label, statistics values and labels, guess distribution, and results heading. No legacy game branding, repository URL, or author credit is shown in-game.
 
 ## Xbox 360 controls
 
@@ -47,7 +47,7 @@ export XSDK_SDK="$HOME/xsdk"
 make xbox360
 ```
 
-The Makefile generates a 2×-density antialiased font atlas from the installed DejaVu Sans font, compiles with the XSDK PowerPC compiler, links against `libxsdk.a`, runs XSDK's Xenia compatibility scan, and packages the executable with `elf2xex.py`. The font derives from Bitstream Vera; see [FONT-NOTICE.txt](FONT-NOTICE.txt). The output is **`build/360rdle.xex`**. A CMake target is also provided for developers using a full current XSDK checkout with its `cmake/xsdk.cmake` integration.
+The Makefile generates a 3×-density antialiased font atlas from the installed DejaVu Sans font, compiles with the XSDK PowerPC compiler, links against `libxsdk.a`, runs XSDK's Xenia compatibility scan, and packages the executable with `elf2xex.py`. The font derives from Bitstream Vera; see [FONT-NOTICE.txt](FONT-NOTICE.txt). The output is **`build/360rdle.xex`**. A CMake target is also provided for developers using a full current XSDK checkout with its `cmake/xsdk.cmake` integration.
 
 Copy the XEX to the console using FTP or USB and launch it from a homebrew dashboard or file manager.
 

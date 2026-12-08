@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build a 2x-density, antialiased DejaVu Sans atlas for 360rdle's XSDK renderer.
+"""Build a 3x-density, antialiased DejaVu Sans atlas for 360rdle's XSDK renderer.
 
 The TrueType font is read from the build host; only antialiased glyph pixels and
 metrics are emitted into the temporary build directory. No TTF/OTF font is copied
@@ -12,8 +12,8 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
 
-WIDTH = 1024
-CELL = 112
+WIDTH = 2048
+CELL = 144
 PAD = 8
 FIRST = 32
 LAST = 126
@@ -22,7 +22,7 @@ COLS = WIDTH // CELL
 ROWS = (CHARS + COLS - 1) // COLS
 PAGE_HEIGHT = ROWS * CELL
 SIZES = (12, 25, 30)
-RASTER_SCALE = 2
+RASTER_SCALE = 3
 
 
 def packbits(data: bytes) -> bytes:

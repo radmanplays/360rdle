@@ -832,14 +832,13 @@ static void draw_game(void)
     }
 
     draw_text(30, 22, RDL_FONT_TITLE, 0xFFFFFFFFu, "360RDLE");
-    draw_text(32, 54, RDL_FONT_BODY, 0xFFB8B8B8u, "v1.0.0");
-    draw_text(30, 88, RDL_FONT_BODY, 0xFFFFFFFFu, "Press START to view stats");
-    draw_text(30, 106, RDL_FONT_BODY, 0xFFFFFFFFu, "and change settings");
+    draw_text(32, 64, RDL_FONT_BODY, 0xFFB8B8B8u, "v1.0.0");
+    draw_text(30, 104, RDL_FONT_BODY, 0xFFFFFFFFu, "Press START to view stats");
+    draw_text(30, 122, RDL_FONT_BODY, 0xFFFFFFFFu, "and change settings");
 
-    draw_text(610, 17, RDL_FONT_BODY, 0xFFFFFFFFu, "==Credits==");
-    draw_text(610, 43, RDL_FONT_BODY, 0xFFFFFFFFu, "Powered by XSDK");
-    draw_text(610, 75, RDL_FONT_BODY, 0xFFFFFFFFu, "\"Wordle\" by Josh Wardle");
-    draw_text(610, 94, RDL_FONT_BODY, 0xFFFFFFFFu, "and The New York Times");
+    draw_text(610, 30, RDL_FONT_BODY, 0xFFFFFFFFu, "DAILY WORD PUZZLE");
+    draw_text(610, 58, RDL_FONT_BODY, 0xFFFFFFFFu, "Six guesses. One word.");
+    draw_text(610, 80, RDL_FONT_BODY, 0xFFFFFFFFu, "A fresh challenge every day.");
 
     draw_board(false);
     draw_keyboard();
@@ -852,13 +851,13 @@ static void draw_stats(void)
 {
     const float remaining = 1.0f - stats_progress;
     const float slide = -480.0f * remaining * remaining * remaining;
-    const float panel_y = 80.0f + slide;
+    const float panel_y = 60.0f + slide;
     const float panel_x = (LAYOUT_WIDTH - 426.0f) * 0.5f;
     const uint32_t fade_alpha = (uint32_t)(stats_progress * 64.0f);
 
     draw_rect(0.0f, 0.0f, LAYOUT_WIDTH, 480.0f, fade_alpha << 24);
-    draw_rect(panel_x, panel_y, 426.0f, 328.0f, 0xFF818384u);
-    draw_outline(panel_x, panel_y, 426.0f, 328.0f, 1.0f, 0xFF626465u);
+    draw_rect(panel_x, panel_y, 426.0f, 360.0f, 0xFF818384u);
+    draw_outline(panel_x, panel_y, 426.0f, 360.0f, 1.0f, 0xFF626465u);
     draw_centered((int)panel_y + 20, RDL_FONT_TITLE, 0xFFFFFFFFu, "Statistics");
 
     const unsigned win_rate = game.played ?
@@ -871,13 +870,13 @@ static void draw_stats(void)
     for (unsigned i = 0; i < 4; ++i) {
         (void)snprintf(value, sizeof value, "%u", stat_values[i]);
         const float column_x = panel_x + 8.0f + (float)i * 102.0f;
-        draw_shadow_text_in_rect(column_x, panel_y + 53.0f, 102.0f, 38.0f,
+        draw_shadow_text_in_rect(column_x, panel_y + 50.0f, 102.0f, 40.0f,
                                  RDL_FONT_TILE, 0xFFFFFFFFu, value);
-        draw_shadow_text_in_rect(column_x, panel_y + 92.0f, 102.0f, 18.0f,
+        draw_shadow_text_in_rect(column_x, panel_y + 98.0f, 102.0f, 20.0f,
                                  RDL_FONT_BODY, 0xFFFFFFFFu, labels[i]);
     }
 
-    draw_shadow_text((int)panel_x + 50, (int)panel_y + 112,
+    draw_shadow_text((int)panel_x + 50, (int)panel_y + 128,
                      RDL_FONT_BODY, 0xFFFFFFFFu, "Guess distribution");
 
     unsigned maximum = 0;
@@ -894,7 +893,7 @@ static void draw_stats(void)
         const unsigned count = (unsigned)game.guess_distribution[i];
         const float fraction = maximum ? (float)count / (float)maximum : 0.0f;
         const float bar_width = 15.0f + 298.0f * fraction;
-        const float bar_y = panel_y + 136.0f + (float)i * 18.0f;
+        const float bar_y = panel_y + 152.0f + (float)i * 19.0f;
         const float bar_x = panel_x + 60.0f;
         char number[8];
         char count_text[16];
@@ -928,19 +927,19 @@ static void draw_stats(void)
     } else {
         (void)snprintf(countdown, sizeof countdown, "--:--:--");
     }
-    draw_shadow_text((int)panel_x + 50, (int)panel_y + 248,
+    draw_shadow_text((int)panel_x + 50, (int)panel_y + 268,
                      RDL_FONT_BODY, 0xFFFFFFFFu, "Next 360rdle:");
-    draw_shadow_text((int)panel_x + 135, (int)panel_y + 245,
+    draw_shadow_text((int)panel_x + 135, (int)panel_y + 265,
                      RDL_FONT_TITLE, 0xFFFFFFFFu, countdown);
-    draw_shadow_text((int)panel_x + 50, (int)panel_y + 278,
+    draw_shadow_text((int)panel_x + 50, (int)panel_y + 303,
                      RDL_FONT_BODY, 0xFFFFFFFFu, "==Controls==");
     if (game.completed)
-        draw_shadow_text((int)panel_x + 50, (int)panel_y + 295,
+        draw_shadow_text((int)panel_x + 50, (int)panel_y + 321,
                          RDL_FONT_BODY, 0xFFFFFFFFu, "A: Results    B: Return to game    BACK: Exit");
     else
-        draw_shadow_text((int)panel_x + 50, (int)panel_y + 295,
+        draw_shadow_text((int)panel_x + 50, (int)panel_y + 321,
                          RDL_FONT_BODY, 0xFFFFFFFFu, "B: Return to game    BACK: Exit");
-    draw_shadow_text((int)panel_x + 50, (int)panel_y + 311,
+    draw_shadow_text((int)panel_x + 50, (int)panel_y + 338,
                      RDL_FONT_BODY, 0xFFFFFFFFu,
                      game.rumble_enabled ? "LB: Toggle rumble (enabled)" : "LB: Toggle rumble (disabled)");
 }
@@ -952,7 +951,7 @@ static void draw_result(void)
         current_day_index + 1 : (current_day_index == 0 ? 1 : current_day_index);
     (void)snprintf(heading, sizeof heading, "360rdle #%u: %s",
                    puzzle_number, current_solution);
-    draw_centered(15, RDL_FONT_TITLE, 0xFFFFFFFFu, heading);
+    draw_centered(5, RDL_FONT_TITLE, 0xFFFFFFFFu, heading);
     draw_board(true);
     draw_centered(450, RDL_FONT_BODY, 0xFFFFFFFFu, "A / B: Back");
 }

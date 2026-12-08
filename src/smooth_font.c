@@ -23,7 +23,7 @@ enum {
     GLYPH_BYTES = GLYPH_FLOATS * 4,
     INDICES_PER_GLYPH = 6,
     WAIT_TIMEOUT_MS = 1000,
-    FONT_RASTER_SCALE = 2
+    FONT_RASTER_SCALE = 3
 };
 
 typedef __vector float Quad;
