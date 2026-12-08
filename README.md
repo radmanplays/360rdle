@@ -11,6 +11,7 @@
 - Title-specific Xbox save-package data for the current puzzle, rumble preference, games played, wins, streaks, and guess distribution. Earlier launch-folder saves are migrated automatically, including completed-game and old answer-schedule state.
 - Controller-driven QWERTY keyboard, statistics, instructions, and result screen.
 - Proportional antialiased DejaVu Sans type rendered through a linearly sampled Xenos R8 atlas, with separate 12px, 25px and 30px roles matching Wiirdle's original body, logo and tile fonts.
+- Wii-style rounded keyboard keys, animated selection scaling and colour lightening, the original three-second floating-word cadence, and the matching statistics panel layout, fade/slide timing and guess-distribution bars.
 
 ## Xbox 360 controls
 

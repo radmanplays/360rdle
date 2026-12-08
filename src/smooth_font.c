@@ -37,8 +37,10 @@ static const XsdkVertexElement layout[] = {
 typedef struct {
     XsdkTexture atlas;
     XsdkTexture solid;
+    XsdkTexture rounded;
     XsdkSamplerState sampler;
     XsdkSamplerState solid_sampler;
+    XsdkSamplerState rounded_sampler;
     XsdkShader vertex;
     XsdkShader pixel;
     volatile uint32_t *ring;
@@ -133,6 +135,48 @@ static NTSTATUS make_textures(void)
         .address_w = XSDK_ADDRESS_CLAMP
     };
     xsdk_texture_sampler_state(&font.solid_sampler, &solid_sampler);
+
+    status = xsdk_texture_create(&font.rounded, XSDK_FORMAT_R8, SOLID_SIZE, SOLID_SIZE, 1, true);
+    if (!NT_SUCCESS(status)) {
+        xsdk_log_write("font: rounded texture creation failed: 0x%08X", (unsigned)status);
+        return status;
+    }
+    uint8_t rounded_pixels[SOLID_SIZE * SOLID_SIZE];
+    const float radius = 3.0f;
+    for (unsigned y = 0; y < SOLID_SIZE; ++y) {
+        for (unsigned x = 0; x < SOLID_SIZE; ++x) {
+            unsigned covered = 0;
+            for (unsigned sy = 0; sy < 4; ++sy) {
+                for (unsigned sx = 0; sx < 4; ++sx) {
+                    const float px = (float)x + ((float)sx + 0.5f) * 0.25f;
+                    const float py = (float)y + ((float)sy + 0.5f) * 0.25f;
+                    float cx = px;
+                    float cy = py;
+                    if (cx < radius) cx = radius;
+                    if (cx > (float)SOLID_SIZE - radius) cx = (float)SOLID_SIZE - radius;
+                    if (cy < radius) cy = radius;
+                    if (cy > (float)SOLID_SIZE - radius) cy = (float)SOLID_SIZE - radius;
+                    const float dx = px - cx;
+                    const float dy = py - cy;
+                    if (dx * dx + dy * dy <= radius * radius)
+                        ++covered;
+                }
+            }
+            rounded_pixels[y * SOLID_SIZE + x] = (uint8_t)(covered * 255u / 16u);
+        }
+    }
+    xsdk_texture_upload(&font.rounded, 0, rounded_pixels, SOLID_SIZE);
+    xsdk_gpu_invalidate(font.rounded.address, font.rounded.size_bytes);
+
+    const XsdkSampler rounded_sampler = {
+        .mag_filter = XSDK_FILTER_LINEAR,
+        .min_filter = XSDK_FILTER_LINEAR,
+        .mip_filter = XSDK_FILTER_POINT,
+        .address_u = XSDK_ADDRESS_CLAMP,
+        .address_v = XSDK_ADDRESS_CLAMP,
+        .address_w = XSDK_ADDRESS_CLAMP
+    };
+    xsdk_texture_sampler_state(&font.rounded_sampler, &rounded_sampler);
     return STATUS_SUCCESS;
 }
 
@@ -171,6 +215,7 @@ static void release(void)
         xsdk_gpu_free(font.ring);
     xsdk_shader_free(&font.pixel);
     xsdk_shader_free(&font.vertex);
+    xsdk_texture_free(&font.rounded);
     xsdk_texture_free(&font.solid);
     xsdk_texture_free(&font.atlas);
     font = (SmoothFont){ 0 };
@@ -231,7 +276,7 @@ static float channel(uint32_t value)
     return (float)(value & 0xFFu) / 255.0f;
 }
 
-static void set_state(uint32_t argb, bool solid)
+static void set_state(uint32_t argb, bool solid, bool rounded)
 {
     const float view_width = (float)font.viewport_width;
     const float view_height = (float)font.viewport_height;
@@ -244,9 +289,10 @@ static void set_state(uint32_t argb, bool solid)
     xsdk_built_shader_set_literals(&text_frag);
     xsdk_gpu_set_vertex_constants(TEXT_VERT_PUSH, to_clip, TEXT_VERT_PUSH_REGISTERS);
     xsdk_gpu_set_pixel_constants(TEXT_FRAG_PUSH, colour, TEXT_FRAG_PUSH_REGISTERS);
-    xsdk_gpu_set_texture(
-        TEXT_FRAG_SAMPLER_0_0, solid ? &font.solid : &font.atlas,
-        solid ? &font.solid_sampler : &font.sampler);
+    const XsdkTexture *texture = rounded ? &font.rounded : (solid ? &font.solid : &font.atlas);
+    const XsdkSamplerState *sampler =
+        rounded ? &font.rounded_sampler : (solid ? &font.solid_sampler : &font.sampler);
+    xsdk_gpu_set_texture(TEXT_FRAG_SAMPLER_0_0, texture, sampler);
     xsdk_gpu_set_blend(&font.blend);
     xsdk_gpu_set_depth_stencil(&font.depth_stencil);
     xsdk_gpu_set_raster(&font.raster);
@@ -295,7 +341,7 @@ void rdl_font_draw(int32_t x, int32_t y, uint32_t style, float scale, uint32_t a
 {
     if (!font.ring || style > RDL_FONT_TILE || !text || scale <= 0.0f)
         return;
-    set_state(argb, false);
+    set_state(argb, false, false);
     const float atlas_width = (float)RDL_FONT_ATLAS_WIDTH;
     const float atlas_height = (float)RDL_FONT_ATLAS_HEIGHT;
     float pen_x = (float)x;
@@ -375,11 +421,25 @@ void rdl_font_rect(float x, float y, float width, float height, uint32_t argb)
 {
     if (!font.ring || width <= 0.0f || height <= 0.0f)
         return;
-    set_state(argb, true);
+    set_state(argb, true, false);
     if (font.block_glyphs == GLYPHS_PER_BLOCK)
         next_block();
     const uint32_t first = font.block_glyphs;
     put_quad(x, y, x + width, y + height, 0.0f, 0.0f, 1.0f, 1.0f);
+    draw_piece(first);
+}
+
+void rdl_font_round_rect(float x, float y, float width, float height, uint32_t argb)
+{
+    if (!font.ring || width <= 0.0f || height <= 0.0f)
+        return;
+    set_state(argb, false, true);
+    if (font.block_glyphs == GLYPHS_PER_BLOCK)
+        next_block();
+    const uint32_t first = font.block_glyphs;
+    const float inset = 0.5f / (float)SOLID_SIZE;
+    put_quad(x, y, x + width, y + height,
+             inset, inset, 1.0f - inset, 1.0f - inset);
     draw_piece(first);
 }
 
