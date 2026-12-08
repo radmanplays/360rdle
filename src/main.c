@@ -41,6 +41,8 @@ enum {
 #define LEGACY_SAVE_PATH "game:\\360rdle.sav"
 #define FULL_BLOCK "\xE2\x96\x88"
 
+static const float LAYOUT_WIDTH = 853.333333f;
+
 typedef struct {
     uint32_t magic;
     uint32_t version;
@@ -584,14 +586,14 @@ static void process_input(const INPUT_STATE *input)
 
 static float layout_scale(void)
 {
-    const float sx = (float)screen_width / 640.0f;
+    const float sx = (float)screen_width / LAYOUT_WIDTH;
     const float sy = (float)screen_height / 480.0f;
     return sx < sy ? sx : sy;
 }
 
 static float layout_offset_x(void)
 {
-    return ((float)screen_width - 640.0f * layout_scale()) * 0.5f;
+    return ((float)screen_width - LAYOUT_WIDTH * layout_scale()) * 0.5f;
 }
 
 static float layout_offset_y(void)
@@ -622,7 +624,7 @@ static void draw_centered(int y, uint32_t style, uint32_t color, const char *tex
     const float scale = layout_scale();
     rdl_font_measure(style, scale, text, &width, &height);
     (void)height;
-    const float x = layout_offset_x() + (640.0f * scale - (float)width) * 0.5f;
+    const float x = layout_offset_x() + (LAYOUT_WIDTH * scale - (float)width) * 0.5f;
     rdl_font_draw((int32_t)x, (int32_t)px_y((float)y), style, scale, color, text);
 }
 
@@ -687,6 +689,20 @@ static void draw_text_in_rect(
     rdl_font_draw((int32_t)draw_x, (int32_t)draw_y, style, scale, color, text);
 }
 
+static void draw_shadow_text_in_rect(
+    float x, float y, float width, float height, uint32_t style, uint32_t color, const char *text)
+{
+    uint32_t text_width = 0;
+    uint32_t text_height = 0;
+    const float scale = layout_scale();
+    rdl_font_measure(style, scale, text, &text_width, &text_height);
+    const float draw_x = px_x(x) + (width * scale - (float)text_width) * 0.5f;
+    const float draw_y = px_y(y) + (height * scale - (float)text_height) * 0.5f;
+    rdl_font_draw((int32_t)(draw_x + 1.0f), (int32_t)(draw_y + 1.0f),
+                  style, scale, 0xFF000000u, text);
+    rdl_font_draw((int32_t)draw_x, (int32_t)draw_y, style, scale, color, text);
+}
+
 static uint32_t tile_color(uint8_t state)
 {
     switch (state) {
@@ -711,7 +727,7 @@ static void spawn_floater(void)
 {
     for (size_t i = 0; i < sizeof floaters / sizeof floaters[0]; ++i) {
         if (!floaters[i].word) {
-            floaters[i].x = 640.0f;
+            floaters[i].x = LAYOUT_WIDTH;
             floaters[i].y = (float)(rand() % 481);
             floaters[i].speed = (float)(10 + rand() % 11) / 60.0f;
             floaters[i].word = RDL_VALID_WORDS[(unsigned)rand() % RDL_VALID_WORD_COUNT];
@@ -747,7 +763,7 @@ static void draw_board(bool result_only)
 {
     for (int row = 0; row < 6; ++row) {
         for (int column = 0; column < 5; ++column) {
-            const float x = 172.0f + (float)column * 60.0f;
+            const float x = (LAYOUT_WIDTH - 295.0f) * 0.5f + (float)column * 60.0f;
             const float y = (result_only ? 60.0f : 5.0f) + (float)row * 60.0f;
             const uint8_t state = game.attempt_states[row][column];
 
@@ -775,10 +791,10 @@ static void draw_board(bool result_only)
 static void draw_keyboard(void)
 {
     for (int row = 0; row < 3; ++row) {
-        const int start = (641 - 53 * ((int)key_counts[row] + 2)) / 2;
+        const float start = (LAYOUT_WIDTH - 53.0f * (float)key_counts[row]) * 0.5f - 53.0f;
         const int y = 330 + (row + 1) * 37;
         for (unsigned column = 0; column < key_counts[row]; ++column) {
-            const int x = start + ((int)column + 1) * 53;
+            const float x = start + ((float)column + 1.0f) * 53.0f;
             const bool selected = row == keyboard_row && (int)column == keyboard_column;
             const char *label = key_labels[row][column];
             uint32_t color = 0xFF818384u;
@@ -807,50 +823,23 @@ static void draw_keyboard(void)
     }
 }
 
-static void draw_widescreen_margins(void)
-{
-    const float scale = layout_scale();
-    const float margin = layout_offset_x();
-    if (margin < 48.0f)
-        return;
-
-    static const char *const left_words[] = { "WORDLE", "LETTERS", "GUESS" };
-    static const char *const right_words[] = { "WIIRDLE", "PUZZLE", "DAILY" };
-    const int rows[] = { 142, 284, 412 };
-    for (size_t i = 0; i < sizeof rows / sizeof rows[0]; ++i) {
-        rdl_font_draw(18, (int32_t)(layout_offset_y() + (float)rows[i] * scale),
-                      RDL_FONT_BODY, 1.0f, 0xFF080808u, left_words[i]);
-        uint32_t width = 0;
-        uint32_t height = 0;
-        rdl_font_measure(RDL_FONT_BODY, 1.0f, right_words[i], &width, &height);
-        (void)height;
-        rdl_font_draw((int32_t)((float)screen_width - margin +
-                      (margin - (float)width) * 0.5f),
-                      (int32_t)(layout_offset_y() + (float)rows[i] * scale),
-                      RDL_FONT_BODY, 1.0f, 0xFF080808u, right_words[i]);
-    }
-}
-
 static void draw_game(void)
 {
-    draw_widescreen_margins();
     for (size_t i = 0; i < sizeof floaters / sizeof floaters[0]; ++i) {
         if (floaters[i].word)
             draw_text((int)floaters[i].x, (int)floaters[i].y,
                       RDL_FONT_TILE, 0xFF000000u, floaters[i].word);
     }
 
-    draw_text(30, 27, RDL_FONT_TITLE, 0xFFFFFFFFu, "360RDLE");
-    draw_text(92, 43, RDL_FONT_BODY, 0xFFB8B8B8u, "v1.0.0");
-    draw_text(10, 82, RDL_FONT_BODY, 0xFFFFFFFFu, "Press START to view stats");
-    draw_text(10, 95, RDL_FONT_BODY, 0xFFFFFFFFu, "and change settings");
+    draw_text(30, 22, RDL_FONT_TITLE, 0xFFFFFFFFu, "360RDLE");
+    draw_text(32, 54, RDL_FONT_BODY, 0xFFB8B8B8u, "v1.0.0");
+    draw_text(30, 88, RDL_FONT_BODY, 0xFFFFFFFFu, "Press START to view stats");
+    draw_text(30, 103, RDL_FONT_BODY, 0xFFFFFFFFu, "and change settings");
 
-    draw_text(480, 17, RDL_FONT_BODY, 0xFFFFFFFFu, "==Credits==");
-    draw_text(480, 43, RDL_FONT_BODY, 0xFFFFFFFFu, "By HTV04");
-    draw_text(480, 56, RDL_FONT_BODY, 0xFFFFFFFFu, "Powered by XSDK");
-    draw_text(480, 82, RDL_FONT_BODY, 0xFFFFFFFFu, "\"Wordle\" by Josh Wardle");
-    draw_text(480, 95, RDL_FONT_BODY, 0xFFFFFFFFu, "and The New York Times");
-    draw_text(480, 120, RDL_FONT_BODY, 0xFFB8B8B8u, "Xbox 360 port by radmanplays");
+    draw_text(610, 17, RDL_FONT_BODY, 0xFFFFFFFFu, "==Credits==");
+    draw_text(610, 43, RDL_FONT_BODY, 0xFFFFFFFFu, "Powered by XSDK");
+    draw_text(610, 75, RDL_FONT_BODY, 0xFFFFFFFFu, "\"Wordle\" by Josh Wardle");
+    draw_text(610, 90, RDL_FONT_BODY, 0xFFFFFFFFu, "and The New York Times");
 
     draw_board(false);
     draw_keyboard();
@@ -864,11 +853,12 @@ static void draw_stats(void)
     const float remaining = 1.0f - stats_progress;
     const float slide = -480.0f * remaining * remaining * remaining;
     const float panel_y = 80.0f + slide;
+    const float panel_x = (LAYOUT_WIDTH - 426.0f) * 0.5f;
     const uint32_t fade_alpha = (uint32_t)(stats_progress * 64.0f);
 
-    draw_rect(0.0f, 0.0f, 640.0f, 480.0f, fade_alpha << 24);
-    draw_rect(106.0f, panel_y, 426.0f, 320.0f, 0xFF818384u);
-    draw_outline(106.0f, panel_y, 426.0f, 320.0f, 1.0f, 0xFF626465u);
+    draw_rect(0.0f, 0.0f, LAYOUT_WIDTH, 480.0f, fade_alpha << 24);
+    draw_rect(panel_x, panel_y, 426.0f, 320.0f, 0xFF818384u);
+    draw_outline(panel_x, panel_y, 426.0f, 320.0f, 1.0f, 0xFF626465u);
     draw_centered((int)panel_y + 20, RDL_FONT_TITLE, 0xFFFFFFFFu, "Statistics");
 
     const unsigned win_rate = game.played ?
@@ -876,18 +866,18 @@ static void draw_stats(void)
     const unsigned stat_values[4] = {
         (unsigned)game.played, win_rate, (unsigned)game.streak, (unsigned)game.max_streak
     };
-    const int stat_x[4] = { 176, 249, 323, 396 };
     const char *const labels[4] = { "Played", "% Won", "Streak", "Max Streak" };
     char value[32];
     for (unsigned i = 0; i < 4; ++i) {
         (void)snprintf(value, sizeof value, "%u", stat_values[i]);
-        draw_shadow_text(stat_x[i], (int)panel_y + 70,
-                         RDL_FONT_TILE, 0xFFFFFFFFu, value);
-        draw_shadow_text(stat_x[i], (int)panel_y + 90,
-                         RDL_FONT_BODY, 0xFFFFFFFFu, labels[i]);
+        const float column_x = panel_x + 8.0f + (float)i * 102.0f;
+        draw_shadow_text_in_rect(column_x, panel_y + 53.0f, 102.0f, 38.0f,
+                                 RDL_FONT_TILE, 0xFFFFFFFFu, value);
+        draw_shadow_text_in_rect(column_x, panel_y + 92.0f, 102.0f, 18.0f,
+                                 RDL_FONT_BODY, 0xFFFFFFFFu, labels[i]);
     }
 
-    draw_shadow_text(156, (int)panel_y + 100,
+    draw_shadow_text((int)panel_x + 50, (int)panel_y + 115,
                      RDL_FONT_BODY, 0xFFFFFFFFu, "Guess distribution");
 
     unsigned maximum = 0;
@@ -904,18 +894,19 @@ static void draw_stats(void)
         const unsigned count = (unsigned)game.guess_distribution[i];
         const float fraction = maximum ? (float)count / (float)maximum : 0.0f;
         const float bar_width = 15.0f + 298.0f * fraction;
-        const float bar_y = panel_y + 111.0f + (float)i * 20.0f;
+        const float bar_y = panel_y + 134.0f + (float)i * 18.0f;
+        const float bar_x = panel_x + 60.0f;
         char number[8];
         char count_text[16];
         (void)snprintf(number, sizeof number, "%u", i + 1);
         (void)snprintf(count_text, sizeof count_text, "%u", count);
 
-        draw_shadow_text(156, (int)bar_y + 9,
+        draw_shadow_text((int)panel_x + 50, (int)bar_y - 2,
                          RDL_FONT_BODY, 0xFFFFFFFFu, number);
         const uint32_t bar_color = maximum && i == maximum_index ?
             0xFF538D4Eu : 0xFF3A3A3Cu;
-        draw_rect(166.0f, bar_y, bar_width, 10.0f, bar_color);
-        draw_shadow_text((int)(184.0f + 298.0f * fraction), (int)bar_y + 9,
+        draw_rect(bar_x, bar_y, bar_width, 10.0f, bar_color);
+        draw_shadow_text((int)(panel_x + 78.0f + 298.0f * fraction), (int)bar_y - 2,
                          RDL_FONT_BODY, 0xFFFFFFFFu, count_text);
     }
 
@@ -937,19 +928,19 @@ static void draw_stats(void)
     } else {
         (void)snprintf(countdown, sizeof countdown, "--:--:--");
     }
-    draw_shadow_text(156, (int)panel_y + 250,
+    draw_shadow_text((int)panel_x + 50, (int)panel_y + 248,
                      RDL_FONT_BODY, 0xFFFFFFFFu, "Next 360rdle:");
-    draw_shadow_text(241, (int)panel_y + 247,
+    draw_shadow_text((int)panel_x + 135, (int)panel_y + 245,
                      RDL_FONT_TITLE, 0xFFFFFFFFu, countdown);
-    draw_shadow_text(156, (int)panel_y + 274,
+    draw_shadow_text((int)panel_x + 50, (int)panel_y + 278,
                      RDL_FONT_BODY, 0xFFFFFFFFu, "==Controls==");
     if (game.completed)
-        draw_shadow_text(156, (int)panel_y + 287,
+        draw_shadow_text((int)panel_x + 50, (int)panel_y + 293,
                          RDL_FONT_BODY, 0xFFFFFFFFu, "A: Results    B: Return to game    BACK: Exit");
     else
-        draw_shadow_text(156, (int)panel_y + 287,
+        draw_shadow_text((int)panel_x + 50, (int)panel_y + 293,
                          RDL_FONT_BODY, 0xFFFFFFFFu, "B: Return to game    BACK: Exit");
-    draw_shadow_text(156, (int)panel_y + 300,
+    draw_shadow_text((int)panel_x + 50, (int)panel_y + 306,
                      RDL_FONT_BODY, 0xFFFFFFFFu,
                      game.rumble_enabled ? "LB: Toggle rumble (enabled)" : "LB: Toggle rumble (disabled)");
 }
@@ -961,25 +952,26 @@ static void draw_result(void)
         current_day_index + 1 : (current_day_index == 0 ? 1 : current_day_index);
     (void)snprintf(heading, sizeof heading, "360rdle #%u: %s",
                    puzzle_number, current_solution);
-    draw_centered(38, RDL_FONT_TITLE, 0xFFFFFFFFu, heading);
+    draw_centered(15, RDL_FONT_TITLE, 0xFFFFFFFFu, heading);
     draw_board(true);
-    draw_text(115, 455, RDL_FONT_BODY, 0xFFFFFFFFu, "github.com/radmanplays/360rdle");
-    draw_text(500, 455, RDL_FONT_BODY, 0xFFFFFFFFu, "A / B: Back");
+    draw_centered(450, RDL_FONT_BODY, 0xFFFFFFFFu, "A / B: Back");
 }
 
 static void draw_help(void)
 {
-    draw_rect(0.0f, 0.0f, 640.0f, 480.0f, 0x99000000u);
-    draw_rect(106.0f, 80.0f, 428.0f, 320.0f, 0xFF242426u);
-    draw_outline(106.0f, 80.0f, 428.0f, 320.0f, 2.0f, 0xFF656565u);
+    const float panel_x = (LAYOUT_WIDTH - 428.0f) * 0.5f;
+    const float text_x = panel_x + 26.0f;
+    draw_rect(0.0f, 0.0f, LAYOUT_WIDTH, 480.0f, 0x99000000u);
+    draw_rect(panel_x, 80.0f, 428.0f, 320.0f, 0xFF242426u);
+    draw_outline(panel_x, 80.0f, 428.0f, 320.0f, 2.0f, 0xFF656565u);
     draw_centered(97, RDL_FONT_TITLE, 0xFFFFFFFFu, "How to Play");
-    draw_text(132, 150, RDL_FONT_BODY, 0xFFFFFFFFu, "Guess the hidden five-letter word in six tries.");
-    draw_text(132, 182, RDL_FONT_BODY, 0xFF538D4Eu, "GREEN: Right letter, right place.");
-    draw_text(132, 208, RDL_FONT_BODY, 0xFFB59F3Bu, "YELLOW: Right letter, wrong place.");
-    draw_text(132, 234, RDL_FONT_BODY, 0xFFB8B8B8u, "GREY: No remaining match for that letter.");
-    draw_text(132, 278, RDL_FONT_BODY, 0xFFE0E0E0u, "D-PAD / LEFT STICK: Move keyboard cursor");
-    draw_text(132, 304, RDL_FONT_BODY, 0xFFE0E0E0u, "A: Select    B: Delete    X: Submit");
-    draw_text(132, 330, RDL_FONT_BODY, 0xFFE0E0E0u, "START: Stats    LB: Toggle rumble");
+    draw_text((int)text_x, 150, RDL_FONT_BODY, 0xFFFFFFFFu, "Guess the hidden five-letter word in six tries.");
+    draw_text((int)text_x, 182, RDL_FONT_BODY, 0xFF538D4Eu, "GREEN: Right letter, right place.");
+    draw_text((int)text_x, 208, RDL_FONT_BODY, 0xFFB59F3Bu, "YELLOW: Right letter, wrong place.");
+    draw_text((int)text_x, 234, RDL_FONT_BODY, 0xFFB8B8B8u, "GREY: No remaining match for that letter.");
+    draw_text((int)text_x, 278, RDL_FONT_BODY, 0xFFE0E0E0u, "D-PAD / LEFT STICK: Move keyboard cursor");
+    draw_text((int)text_x, 304, RDL_FONT_BODY, 0xFFE0E0E0u, "A: Select    B: Delete    X: Submit");
+    draw_text((int)text_x, 330, RDL_FONT_BODY, 0xFFE0E0E0u, "START: Stats    LB: Toggle rumble");
     draw_centered(371, RDL_FONT_BODY, 0xFFB8B8B8u, "B or Y: Back to game");
 }
 
